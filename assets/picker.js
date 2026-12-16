@@ -9,21 +9,76 @@
   const SYSTEMS = [["", "Any"], ["linux", "Linux"], ["mac", "macOS"], ["win", "Windows"]];
   const EFFORT = [["3", "Anything"], ["2", "A package or app"], ["1", "Nothing to install"]];
 
+  // Shows a few tiles at a time in random order, and fades one of them to another every few seconds.
   function showcase() {
-    const slides = document.querySelector(".showcase .slides"), thumbs = [...document.querySelectorAll(".showcase .thumbs button")];
-    if (!slides) return;
-    const figures = [...slides.children];
-    const left = (f) => f.offsetLeft - figures[0].offsetLeft;
-    thumbs.forEach((b, i) => (b.onclick = () => slides.scrollTo({ left: left(figures[i]) })));
-    const mark = () => {
-      const end = slides.scrollLeft + slides.clientWidth >= slides.scrollWidth - 2;
-      const i = end ? figures.length - 1 : figures.reduce((best, f, j) => Math.abs(left(f) - slides.scrollLeft) < Math.abs(left(figures[best]) - slides.scrollLeft) ? j : best, 0);
-      thumbs.forEach((b, j) => b.setAttribute("aria-current", String(j === i)));
-      const strip = thumbs[i].parentElement;
-      strip.scrollTo({ left: thumbs[i].offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + thumbs[i].clientWidth / 2 });
+    const root = document.querySelector(".showcase"), grid = root && root.querySelector(".tiles");
+    if (!grid) return;
+    const shuffle = (a) => {
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
     };
-    slides.addEventListener("scroll", mark, { passive: true });
-    mark();
+    const wide = matchMedia("(min-width: 700px)");
+    const waiting = shuffle([...grid.children]);
+    let slots = [], turn = [], playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, busy = false, onScreen = true;
+
+    function fill() {
+      for (const s of slots) waiting.push(s.lastElementChild);
+      slots = waiting.splice(0, wide.matches ? 6 : 4).map((tile) => {
+        const s = document.createElement("div");
+        s.className = "slot";
+        tile.className = "shot-tile";
+        s.append(tile);
+        return s;
+      });
+      turn = [];
+      grid.replaceChildren(...slots);
+    }
+    async function swap(slot) {
+      const next = waiting.shift(), old = slot.lastElementChild, img = next.querySelector("img");
+      img.loading = "eager";
+      try { await img.decode(); } catch { /* show it anyway */ }
+      if (!slot.isConnected) return void waiting.push(next);
+      next.className = "shot-tile entering";
+      slot.append(next);
+      next.getBoundingClientRect();          // start the fade from fully transparent
+      next.className = "shot-tile";
+      old.className = "shot-tile leaving";
+      old.tabIndex = -1;
+      await new Promise((done) => setTimeout(done, 1000));
+      old.remove();
+      old.removeAttribute("tabindex");
+      waiting.push(old);
+    }
+    async function step() {
+      if (busy) return;
+      busy = true;
+      if (!turn.length) turn = shuffle([...slots]);
+      await swap(turn.pop());
+      busy = false;
+    }
+    async function others() {
+      if (busy) return;
+      busy = true;
+      const all = shuffle([...slots]).map((s, i) => new Promise((done) => setTimeout(done, i * 120)).then(() => swap(s)));
+      await Promise.all(all);
+      busy = false;
+    }
+    const button = (text, act) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = text; b.onclick = act;
+      return b;
+    };
+    const pause = button(playing ? "Pause" : "Play", () => { playing = !playing; pause.textContent = playing ? "Pause" : "Play"; });
+    const bar = document.createElement("div");
+    bar.className = "controls";
+    bar.append(button("Show others", others), pause);
+    root.append(bar);
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(grid);
+    wide.addEventListener("change", fill);
+    fill();
+    setInterval(() => {
+      if (playing && onScreen && !document.hidden && !grid.matches(":hover") && !grid.querySelector(":focus-visible")) step();
+    }, 3500);
   }
   function start() {
     showcase();
