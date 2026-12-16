@@ -10,6 +10,7 @@
   const EFFORT = [["3", "Anything"], ["2", "A package or app"], ["1", "Nothing to install"]];
 
   // Shows a few tiles at a time in random order, and fades one of them to another every few seconds.
+  // Every change is kept, so that Back can undo it.
   function showcase() {
     const root = document.querySelector(".showcase"), grid = root && root.querySelector(".tiles");
     if (!grid) return;
@@ -17,67 +18,108 @@
       for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
       return a;
     };
+    const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
     const wide = matchMedia("(min-width: 700px)");
-    const waiting = shuffle([...grid.children]);
-    let slots = [], turn = [], playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, busy = false, onScreen = true;
+    const tiles = shuffle([...grid.children]), lastSeen = new Map(tiles.map((t) => [t, 0]));
+    let slots = [], turn = [], views = [], at = 0, clock = 0, changing = false, pending = null, onScreen = true;
+    let resumeAt = 0;
+    const still = matchMedia("(prefers-reduced-motion: reduce)"), mouse = matchMedia("(hover: hover)");
 
-    function fill() {
-      for (const s of slots) waiting.push(s.lastElementChild);
-      slots = waiting.splice(0, wide.matches ? 6 : 4).map((tile) => {
-        const s = document.createElement("div");
-        s.className = "slot";
-        tile.className = "shot-tile";
-        s.append(tile);
-        return s;
-      });
-      turn = [];
-      grid.replaceChildren(...slots);
-    }
-    async function swap(slot) {
-      const next = waiting.shift(), old = slot.lastElementChild, img = next.querySelector("img");
-      img.loading = "eager";
-      try { await img.decode(); } catch { /* show it anyway */ }
-      if (!slot.isConnected) return void waiting.push(next);
-      next.className = "shot-tile entering";
-      slot.append(next);
-      next.getBoundingClientRect();          // start the fade from fully transparent
-      next.className = "shot-tile";
-      old.className = "shot-tile leaving";
-      old.tabIndex = -1;
-      await new Promise((done) => setTimeout(done, 1000));
-      old.remove();
-      old.removeAttribute("tabindex");
-      waiting.push(old);
-    }
-    async function step() {
-      if (busy) return;
-      busy = true;
-      if (!turn.length) turn = shuffle([...slots]);
-      await swap(turn.pop());
-      busy = false;
-    }
-    async function others() {
-      if (busy) return;
-      busy = true;
-      const all = shuffle([...slots]).map((s, i) => new Promise((done) => setTimeout(done, i * 120)).then(() => swap(s)));
-      await Promise.all(all);
-      busy = false;
-    }
     const button = (text, act) => {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = text; b.onclick = act;
       return b;
     };
-    const pause = button(playing ? "Pause" : "Play", () => { playing = !playing; pause.textContent = playing ? "Pause" : "Play"; });
+    const back = button("\u2190 Back", () => browse(-1)), next = button("Next \u2192", () => browse(1));
+
+    // the tiles not on show, longest unseen first
+    const unseen = () => tiles.filter((t) => !views[at].includes(t)).sort((a, b) => lastSeen.get(a) - lastSeen.get(b));
+    const markSeen = () => { clock++; views[at].forEach((t) => lastSeen.set(t, clock)); };
+
+    function reset() {
+      const n = wide.matches ? 6 : 4;
+      views = [tiles.slice(0, n)]; at = 0; turn = [];
+      slots = views[0].map((tile) => {
+        const s = document.createElement("div");
+        s.className = "slot";
+        tile.className = "shot-tile";
+        tile.removeAttribute("tabindex");
+        s.append(tile);
+        return s;
+      });
+      grid.replaceChildren(...slots);
+      markSeen();
+      back.disabled = true;
+    }
+    async function swap(slot, tile, ms) {
+      const old = slot.lastElementChild, img = tile.querySelector("img");
+      if (old === tile) return;
+      img.loading = "eager";
+      try { await img.decode(); } catch { /* show it anyway */ }
+      if (!slot.isConnected) return;
+      slot.style.setProperty("--fade", ms + "ms");
+      tile.removeAttribute("tabindex");
+      tile.className = "shot-tile entering";
+      slot.append(tile);
+      tile.getBoundingClientRect();          // start the fade from fully transparent
+      tile.className = "shot-tile";
+      old.className = "shot-tile leaving";
+      old.tabIndex = -1;
+      await sleep(ms);
+      if (old.parentNode === slot) old.remove();
+    }
+    async function go(by, ms, makeView) {
+      if (changing) return;
+      if (at + by < 0) return;
+      changing = true;
+      if (at + by === views.length) {
+        views.push(makeView());
+        if (views.length > 100) { views.shift(); at--; }
+      }
+      at += by;
+      markSeen();
+      back.disabled = at === 0;
+      const view = views[at];
+      await Promise.all(slots.map((s, i) => swap(s, view[i], ms)));
+      changing = false;
+      if (pending) { const p = pending; pending = null; browse(p); }
+    }
+    function browse(by) {
+      resumeAt = Date.now() + 15000;
+      if (changing) { pending = by; return; }
+      go(by, 350, () => unseen().slice(0, slots.length));
+    }
+    function advance() {
+      go(1, 900, () => {
+        if (!turn.length) turn = shuffle(slots.map((_, i) => i));
+        const view = [...views[at]];
+        view[turn.pop()] = unseen()[0];
+        return view;
+      });
+    }
+
     const bar = document.createElement("div");
     bar.className = "controls";
-    bar.append(button("Show others", others), pause);
+    bar.append(back, next);
     root.append(bar);
+
+    let touch = null;
+    grid.addEventListener("touchstart", (e) => { touch = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    grid.addEventListener("touchend", (e) => {
+      if (!touch) return;
+      const dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY;
+      touch = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) browse(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(grid);
-    wide.addEventListener("change", fill);
-    fill();
+    wide.addEventListener("change", reset);
+    reset();
     setInterval(() => {
-      if (playing && onScreen && !document.hidden && !grid.matches(":hover") && !grid.querySelector(":focus-visible")) step();
+      if (still.matches || document.hidden || !onScreen || Date.now() < resumeAt) return;
+      // a touch screen can leave the last tapped tile in the hover state
+      if ((mouse.matches && grid.matches(":hover")) || grid.querySelector(":focus-visible")) return;
+      advance();
     }, 3500);
   }
   function start() {
