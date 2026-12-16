@@ -1,12 +1,12 @@
 +++
-group = "gpu"
-order = 3
+group = "waiting"
+order = 8
 ask = ["timeline", "gpu"]
 name = "NVTX.jl"
-kind = "gpu"
+kind = "package"
 url = "https://github.com/JuliaGPU/NVTX.jl"
 os = ["linux", "win"]
-line = "Named ranges for NVIDIA Nsight Systems. Useful without a GPU too."
+line = "Labels your code on the Nsight Systems timeline. For CPU code as well as GPU."
 good = ["Almost free when nothing is listening, so you can leave it in", "Can show Julia's GC", "Handles MPI well"]
 bad = ["Needs Nsight Systems to see anything", "You only see what you label"]
 instead = [["timeroutputs", "a table is enough"], ["tracy", "you want to watch it live"]]

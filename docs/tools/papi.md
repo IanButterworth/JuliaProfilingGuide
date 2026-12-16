@@ -1,6 +1,6 @@
 +++
 group = "native"
-order = 11
+order = 12
 ask = ["counters"]
 name = "PAPI.jl"
 kind = "gpu"

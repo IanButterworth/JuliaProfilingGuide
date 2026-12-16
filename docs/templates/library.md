@@ -51,6 +51,7 @@ running, so a native profiler needs help to name your functions. This is what we
 | samply on Linux | Yes, with `ENABLE_JITPROFILING=1` | Yes |
 | VTune on x86-64 Linux | Support is built in; not tested by us | Not tested |
 | samply, Instruments and `sample` on macOS | **No** | Yes |
+| Nsight Systems | Not tested by us | Not tested |
 | Windows tools | Support is not built in; not tested by us | Not tested |
 
 {{native}}
@@ -60,6 +61,9 @@ running, so a native profiler needs help to name your functions. This is what we
 A CPU profiler shows only the CPU side: submitting work, then waiting. GPU calls return before the work is done, so
 `@time` can be badly wrong. For threads on one machine, start with `Profile.print(groupby = :thread)`,
 [`@lock_conflicts`](tools/locks.md) and [LIKWID](tools/likwid.md), and check `BLAS.get_num_threads()`.
+
+[Nsight Systems](tools/nsight.md) and [NVTX.jl](tools/nvtx.md) cover GPU work too, but are listed above because they
+also work for CPU code.
 
 {{gpu}}
 
@@ -73,7 +77,7 @@ A profiler tells you *where*. A benchmark tells you *whether your change helped*
 
 ### Built in, instrumented or native?
 
-| | Julia's `Profile` | Native profiler (`perf`, samply, Instruments) | Labels in your code (TimerOutputs, Tracy) |
+| | Julia's `Profile` | Native profiler (`perf`, samply, Instruments) | Labels in your code (TimerOutputs, Tracy, NVTX) |
 |:--|:--|:--|:--|
 | Names Julia functions | Yes, with line numbers and inlined calls | Linux: yes, with a setting. macOS: not JIT code | You choose the names |
 | Shows C and runtime code | Optional (`C = true`) | Yes, its strong point | Only what you label |

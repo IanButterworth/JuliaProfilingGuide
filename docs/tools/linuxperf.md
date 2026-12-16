@@ -1,6 +1,6 @@
 +++
 group = "native"
-order = 9
+order = 10
 ask = ["counters"]
 name = "LinuxPerf.jl"
 kind = "gpu"

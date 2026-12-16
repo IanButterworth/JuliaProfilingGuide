@@ -1,6 +1,6 @@
 +++
 group = "native"
-order = 10
+order = 11
 ask = ["counters"]
 name = "LIKWID.jl"
 kind = "gpu"

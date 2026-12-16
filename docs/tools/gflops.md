@@ -1,6 +1,6 @@
 +++
 group = "native"
-order = 12
+order = 13
 ask = ["counters"]
 name = "GFlops.jl"
 kind = "gpu"

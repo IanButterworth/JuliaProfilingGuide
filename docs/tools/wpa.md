@@ -1,6 +1,6 @@
 +++
 group = "native"
-order = 8
+order = 9
 ask = ["cpu", "wait"]
 name = "Windows Performance Analyzer"
 kind = "native"

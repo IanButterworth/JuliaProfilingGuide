@@ -1,6 +1,6 @@
 +++
 group = "native"
-order = 7
+order = 8
 ask = ["cpu", "counters"]
 name = "AMD uProf"
 kind = "native"
