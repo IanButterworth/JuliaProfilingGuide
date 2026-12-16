@@ -1,0 +1,66 @@
+# The gallery on the home page, shown in random order. `img` is in `src/assets/img`; `capture/make_thumbs.sh` makes the small versions.
+
+[[item]]
+tool = "profilecanvas"
+img = "profilecanvas.png"
+text = "A flame graph, with dynamic dispatch in red"
+
+[[item]]
+tool = "perfetto"
+img = "perfetto.png"
+text = "The same samples, in the order they happened"
+
+[[item]]
+tool = "pprof"
+img = "pprof_graph.png"
+text = "Who calls what, and where the time ends up"
+
+[[item]]
+tool = "samply"
+img = "samply_flame.png"
+text = "Julia code in purple, the runtime and GC in yellow"
+
+[[item]]
+tool = "allocs"
+img = "profilecanvas_allocs.png"
+text = "What allocates, down to the type"
+
+[[item]]
+tool = "terminalscope"
+img = "terminalscope_allocs.png"
+text = "Everything in a terminal, over ssh if you like"
+
+[[item]]
+tool = "livecodemap"
+img = "livecodemap_overview.png"
+text = "A live map of everything Julia runs and compiles"
+
+[[item]]
+tool = "heap"
+img = "heap.png"
+text = "What is alive, and what keeps it alive"
+
+[[item]]
+tool = "snoopcompile"
+img = "inference.png"
+text = "Where the compiler spends its time"
+
+[[item]]
+tool = "statprofilerhtml"
+img = "statprofiler.png"
+text = "A report you can zip and send"
+
+[[item]]
+tool = "tracy"
+img = "tracy.png"
+text = "The inside of Julia's compiler, on a timeline"
+
+[[item]]
+tool = "instruments"
+img = "os_signpost.png"
+text = "Julia's phases beside the rest of macOS"
+
+[[item]]
+tool = "metal"
+img = "metal.png"
+text = "GPU time for each line of a kernel"

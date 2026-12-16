@@ -1,0 +1,27 @@
+[deps]
+AllocCheck = "9b6a8646-10ed-4001-bbdc-1d2f46dfbb1a"
+AllocationViewer = "e68bee48-ccd2-4290-be16-570446adc5cc"
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
+Chairmarks = "0ca39b1e-fe0b-4e98-acfc-b1656634c4de"
+Cthulhu = "f68482b8-f384-11e8-15f7-abe071a5a75f"
+FileIO = "5789e2e9-d7fb-5bc7-8068-2c6fae9b9549"
+FlameGraphs = "08572546-2f56-4bcf-ba4e-bab62c3a3f89"
+JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
+LiveCodeMap = "3c2f6f23-0e6b-4f20-9a4c-6c66b83a585d"
+NVTX = "5da4648a-3479-48b8-97b9-01cb529c0a1f"
+OwnTime = "18732c20-e27e-497f-aa49-3bf01a8fc721"
+PProf = "e4faabce-9ead-11e9-39d9-4379958e3056"
+ProfileCanvas = "efd6af41-a80b-495e-886c-e51b0c7d77a3"
+ProfilePerfetto = "d4e8f2a0-1b3c-4d5e-9f7a-8b6c5d4e3f2a"
+ProfileSVG = "132c30aa-f267-4189-9183-c8a63c7e05e6"
+ProfileView = "c46f51b8-102a-5cf2-8d2c-8597cb0e0da7"
+SnoopCompile = "aa65fe97-06da-5843-b5b1-d5d13cad87d2"
+SnoopCompileCore = "e2b509da-e806-4183-be48-004708413034"
+StatProfilerHTML = "a8a75453-ed82-57c9-9e16-4cd1196ecbf5"
+TerminalScope = "bc14a303-2e4e-4aff-abc0-e6583d5a391b"
+TimerOutputs = "a759f4b9-e2f1-59dc-863e-4aeb61b1ea8f"
+Tracy = "e689c965-62c8-4b79-b2c5-8359227902fd"
+TracyProfiler_jll = "0c351ed6-8a68-550e-8b79-de6f926da83c"
+
+[sources]
+LiveCodeMap = {rev = "main", url = "https://github.com/IanButterworth/LiveCodeMap.jl"}

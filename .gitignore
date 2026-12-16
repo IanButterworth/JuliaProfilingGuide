@@ -1,0 +1,9 @@
+docs/build/
+docs/src/index.md
+docs/src/library.md
+docs/src/tools/
+docs/src/assets/tools.js
+docs/src/assets/lab-data.js
+Manifest*.toml
+node_modules/
+.DS_Store
